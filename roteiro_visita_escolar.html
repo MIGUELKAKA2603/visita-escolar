@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="theme-color" content="#1A3A5C"/>
+<title>Roteiro de Visita Escolar – CNCA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f4f8;color:#1a1a1a;font-size:16px}
+.app{max-width:780px;margin:0 auto;padding:0 0 80px}
+.header{background:#1A3A5C;padding:1.25rem 1rem 1rem;position:sticky;top:0;z-index:50}
+.header h1{color:#fff;font-size:15px;font-weight:600;text-align:center;line-height:1.4}
+.header p{color:#a8c4e0;font-size:11px;text-align:center;margin-top:3px}
+.turmas-bar{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.turma-pill{padding:4px 10px;border-radius:20px;font-size:11px;background:rgba(255,255,255,0.12);color:#a8c4e0;border:0.5px solid rgba(255,255,255,0.2)}
+.turma-pill.atual{background:#5DCAA5;color:#04342C;font-weight:600}
+.progress-bar{background:rgba(255,255,255,0.15);border-radius:4px;height:4px;margin-top:8px}
+.progress-fill{background:#5DCAA5;height:4px;border-radius:4px;transition:width 0.3s}
+.nav-tabs{display:flex;gap:5px;padding:10px 1rem 0;overflow-x:auto;background:#1A3A5C;position:sticky;top:88px;z-index:49;padding-bottom:10px}
+.nav-tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:6px 12px;border-radius:20px;border:0.5px solid rgba(255,255,255,0.25);background:transparent;font-size:12px;cursor:pointer;color:rgba(255,255,255,0.7);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab.active{background:#fff;color:#1A3A5C;font-weight:600;border-color:#fff}
+.tab.done{border-color:#5DCAA5;color:#5DCAA5}
+.content{padding:1rem}
+.section{display:none}.section.active{display:block}
+.card{background:#fff;border-radius:12px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.sec-title{font-size:13px;font-weight:600;color:#fff;background:#2E6DA4;border-radius:8px;padding:8px 12px;margin-bottom:1rem}
+.sec-title.verde{background:#1E6B3C}
+.sec-title.roxo{background:#3C3489}
+.sec-title.laranja{background:#854F0B}
+.sub-title{font-size:12px;font-weight:600;color:#444;border-left:3px solid #2E6DA4;padding-left:8px;margin:1rem 0 0.5rem}
+.field-group{margin-bottom:1rem}
+.field-label{font-size:12px;color:#666;margin-bottom:4px;display:block;font-weight:500}
+.field-input{width:100%;border:1px solid #ddd;border-radius:8px;padding:10px 12px;font-size:15px;background:#fff;color:#1a1a1a;-webkit-appearance:none;appearance:none}
+.field-input:focus{outline:none;border-color:#2E6DA4;box-shadow:0 0 0 3px rgba(46,109,164,0.12)}
+textarea.field-input{min-height:80px;resize:vertical;font-family:inherit}
+select.field-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.obs-item{padding:12px 0;border-bottom:1px solid #f0f0f0}
+.obs-item:last-child{border-bottom:none}
+.obs-text{font-size:14px;color:#222;margin-bottom:10px;line-height:1.5}
+.toggle-group{display:flex;gap:6px;margin-bottom:8px}
+.toggle-btn{flex:1;padding:8px 4px;border-radius:8px;border:1px solid #ddd;background:#f8f8f8;font-size:12px;font-weight:500;cursor:pointer;color:#666;text-align:center;-webkit-tap-highlight-color:transparent;transition:all 0.15s}
+.toggle-btn.sim{background:#EAF3DE;border-color:#3B6D11;color:#3B6D11}
+.toggle-btn.nao{background:#FCEBEB;border-color:#A32D2D;color:#A32D2D}
+.toggle-btn.parcial{background:#FAEEDA;border-color:#854F0B;color:#854F0B}
+.obs-mini{width:100%;border:1px solid #e8e8e8;border-radius:8px;padding:8px 10px;font-size:13px;background:#fafafa;color:#333;resize:none;min-height:40px;font-family:inherit}
+.freq-box{background:#f5f7fa;border-radius:8px;padding:12px;margin-top:10px}
+.freq-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.freq-row:last-child{margin-bottom:0}
+.freq-label{font-size:12px;color:#666;flex:1;min-width:160px}
+.freq-input{width:70px;border:1px solid #ddd;border-radius:8px;padding:8px 6px;font-size:15px;text-align:center;background:#fff;color:#1a1a1a}
+.freq-input.largo{width:100px}
+.nivel-grid{display:grid;gap:8px;margin-bottom:0.75rem}
+.nivel-grid-5{grid-template-columns:repeat(5,1fr)}
+.nivel-grid-2{grid-template-columns:repeat(2,1fr)}
+.nivel-card{background:#f5f7fa;border:1px solid #e8e8e8;border-radius:8px;padding:10px 6px;text-align:center}
+.nivel-card label{font-size:10px;color:#666;display:block;margin-bottom:6px;line-height:1.3}
+.nivel-card input{width:100%;border:1px solid #ddd;border-radius:6px;padding:8px 4px;font-size:18px;font-weight:600;text-align:center;background:#fff;color:#1a1a1a}
+.nivel-sub{background:#fff;border:1px solid #e8e8e8;border-left:3px solid #BA7517;border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.nivel-sub label{font-size:12px;color:#555;flex:1;line-height:1.3}
+.nivel-sub input{width:65px;border:1px solid #ddd;border-radius:6px;padding:8px 4px;font-size:16px;font-weight:600;text-align:center;background:#f5f7fa;color:#1a1a1a;flex-shrink:0}
+.nao-le-sub{margin-left:12px;border-left:2px solid #FAEEDA;padding-left:12px;margin-top:8px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.stat-card{background:#f5f7fa;border-radius:8px;padding:12px 8px;text-align:center}
+.stat-num{font-size:24px;font-weight:700}
+.stat-num.verde{color:#1D9E75}.stat-num.vermelho{color:#E24B4A}.stat-num.amarelo{color:#BA7517}
+.stat-lbl{font-size:11px;color:#666;margin-top:2px}
+.obj-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem}
+.obj-btn{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#f5f5f5;font-size:13px;cursor:pointer;color:#555;-webkit-tap-highlight-color:transparent;transition:all 0.15s}
+.obj-btn.ativo{background:#E6F1FB;border-color:#185FA5;color:#185FA5;font-weight:500}
+.comp-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem}
+.comp-btn{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#f5f5f5;font-size:13px;cursor:pointer;color:#555;-webkit-tap-highlight-color:transparent}
+.comp-btn.ativo{background:#E6F1FB;border-color:#185FA5;color:#185FA5;font-weight:500}
+.footer-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e8e8e8;padding:10px 1rem;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:50;box-shadow:0 -2px 10px rgba(0,0,0,0.08)}
+.btn-nav{padding:10px 16px;border-radius:8px;border:1px solid #ddd;background:#fff;font-size:14px;cursor:pointer;color:#333;font-weight:500;-webkit-tap-highlight-color:transparent}
+.btn-next{background:#1A3A5C;color:#fff;border-color:#1A3A5C}
+.btn-nova{background:#1E6B3C;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:500}
+.btn-export{background:#3C3489;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:500}
+.counter{font-size:12px;color:#666;white-space:nowrap}
+.turma-salva-item{background:#f5f7fa;border:1px solid #e8e8e8;border-radius:8px;padding:10px 14px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.turma-salva-info{font-size:14px;color:#222;font-weight:500}
+.turma-salva-sub{font-size:11px;color:#666;margin-top:2px}
+.badge-salva{font-size:11px;padding:3px 10px;border-radius:20px;background:#EAF3DE;color:#3B6D11;font-weight:500;white-space:nowrap}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:flex-end;justify-content:center;z-index:200;padding:0}
+.modal-box{background:#fff;border-radius:16px 16px 0 0;padding:1.5rem 1.25rem 2rem;width:100%;max-width:500px}
+.modal-title{font-size:17px;font-weight:600;margin-bottom:8px}
+.modal-text{font-size:14px;color:#555;margin-bottom:1.5rem;line-height:1.6}
+.modal-btns{display:flex;gap:10px}
+.modal-btns button{flex:1;padding:12px;border-radius:10px;font-size:15px;cursor:pointer;font-weight:500;-webkit-tap-highlight-color:transparent}
+.modal-cancelar{background:#f0f0f0;border:none;color:#333}
+.modal-confirmar{background:#1E6B3C;color:#fff;border:none}
+.export-area{background:#f5f7fa;border-radius:8px;padding:1rem;margin-top:1rem}
+.export-area textarea{width:100%;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:12px;font-family:monospace;min-height:250px;resize:vertical;background:#fff;color:#333}
+.export-area button{width:100%;margin-top:8px;padding:12px;border-radius:8px;border:1px solid #ddd;background:#fff;font-size:14px;cursor:pointer;font-weight:500;color:#333}
+@media(max-width:480px){
+  .nivel-grid-5{grid-template-columns:repeat(3,1fr)}
+  .row3{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Roteiro de Visita Escolar — 1º e 2º ano</h1>
+    <p>CNCA · Coordenadoria de Avaliação Externa · Tupanatinga/PE</p>
+    <div class="turmas-bar" id="turmas-bar"></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:12%"></div></div>
+  </div>
+
+  <div class="nav-tabs" id="tabs">
+    <div class="tab active" onclick="goTo(0)">Identificação</div>
+    <div class="tab" onclick="goTo(1)">Cronograma</div>
+    <div class="tab" onclick="goTo(2)">SEA / Produção / Leitura</div>
+    <div class="tab" onclick="goTo(3)">Níveis</div>
+    <div class="tab" onclick="goTo(4)">Defasagem</div>
+    <div class="tab" onclick="goTo(5)">Componentes</div>
+    <div class="tab" onclick="goTo(6)">Gestão</div>
+    <div class="tab" onclick="goTo(7)">Síntese</div>
+  </div>
+
+  <div class="content">
+
+    <!-- 0: IDENTIFICAÇÃO -->
+    <div class="section active" id="sec0">
+      <div class="card">
+        <div class="sec-title">Identificação da visita</div>
+        <div class="field-group"><label class="field-label">Escola</label><input class="field-input" id="escola" placeholder="Nome da escola"/></div>
+        <div class="row2">
+          <div class="field-group"><label class="field-label">Data</label><input class="field-input" type="date" id="data"/></div>
+          <div class="field-group"><label class="field-label">Turno</label>
+            <select class="field-input" id="turno"><option value="">Selecione</option><option>Manhã</option><option>Tarde</option><option>Integral</option></select>
+          </div>
+        </div>
+        <div class="row3">
+          <div class="field-group"><label class="field-label">Ano / turma</label>
+            <select class="field-input" id="ano"><option value="">Selecione</option><option>1º ano – A</option><option>1º ano – B</option><option>1º ano – C</option><option>2º ano – A</option><option>2º ano – B</option><option>2º ano – C</option><option>1º ano</option><option>2º ano</option></select>
+          </div>
+          <div class="field-group"><label class="field-label">Matriculados</label><input class="field-input" type="number" id="matriculados" min="0" inputmode="numeric"/></div>
+          <div class="field-group"><label class="field-label">Presentes</label><input class="field-input" type="number" id="presentes" min="0" inputmode="numeric"/></div>
+        </div>
+        <div class="row2">
+          <div class="field-group"><label class="field-label">Professor(a)</label><input class="field-input" id="professor" placeholder="Nome completo"/></div>
+          <div class="field-group"><label class="field-label">Articulador</label><input class="field-input" id="articulador" value="Antônio"/></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-title">Objetivo da visita</div>
+        <p class="field-label" style="margin-bottom:10px">Selecione um ou mais objetivos:</p>
+        <div class="obj-grid" id="obj-grid"></div>
+        <div class="field-group"><label class="field-label">Outros objetivos / complemento</label><textarea class="field-input" id="obj-outros" placeholder="Descreva outros objetivos..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- 1: CRONOGRAMA -->
+    <div class="section" id="sec1">
+      <div class="card">
+        <div class="sec-title">Cronograma e rotina de sala de aula</div>
+        <div id="obs1"></div>
+      </div>
+      <div class="card">
+        <div class="field-group"><label class="field-label">Como o professor conduz a transição entre as atividades?</label><textarea class="field-input" id="txt1a" placeholder="Registre aqui..."></textarea></div>
+        <div class="field-group"><label class="field-label">O cronograma contempla os eixos da alfabetização? Quais os mais frequentes?</label><textarea class="field-input" id="txt1b" placeholder="Registre aqui..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- 2: SEA / PRODUÇÃO / CANTINHO -->
+    <div class="section" id="sec2">
+      <div class="card">
+        <div class="sec-title">Sistema de Escrita Alfabética (SEA)</div>
+        <div id="obs2a"></div>
+        <div class="freq-box">
+          <div class="freq-row"><span class="freq-label">Dias/semana dedicados ao SEA:</span><input type="number" class="freq-input" id="sea_dias" min="0" max="5" placeholder="0–5" inputmode="numeric"/></div>
+          <div class="freq-row"><span class="freq-label">Tempo médio por momento:</span><input type="text" class="freq-input largo" id="sea_tempo" placeholder="ex: 40min"/></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-title">Produção de texto</div>
+        <div id="obs2b"></div>
+        <div class="freq-box">
+          <div class="freq-row"><span class="freq-label">Dias/semana com produção de texto:</span><input type="number" class="freq-input" id="prod_dias" min="0" max="5" placeholder="0–5" inputmode="numeric"/></div>
+          <div class="freq-row"><span class="freq-label">Tempo médio por momento:</span><input type="text" class="freq-input largo" id="prod_tempo" placeholder="ex: 30min"/></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-title">Cantinho de leitura</div>
+        <div id="obs2c"></div>
+        <div class="freq-box">
+          <div class="freq-row"><span class="freq-label">Dias/semana de uso do cantinho:</span><input type="number" class="freq-input" id="cant_dias" min="0" max="5" placeholder="0–5" inputmode="numeric"/></div>
+          <div class="freq-row"><span class="freq-label">Tempo médio por momento:</span><input type="text" class="freq-input largo" id="cant_tempo" placeholder="ex: 20min"/></div>
+        </div>
+        <div class="row2" style="margin-top:12px">
+          <div class="field-group"><label class="field-label">Qtd. estimada de livros</label><input class="field-input" type="number" id="qtlivros" min="0" inputmode="numeric"/></div>
+          <div class="field-group"><label class="field-label">Fonte do acervo</label><input class="field-input" id="acervo" placeholder="PNLD, doação..."/></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3: NÍVEIS -->
+    <div class="section" id="sec3">
+      <div class="card">
+        <div class="sec-title">Leitura — total de alunos por nível</div>
+        <div class="nivel-grid nivel-grid-2" style="margin-bottom:8px">
+          <div class="nivel-card"><label>Lendo texto com fluência</label><input type="number" id="l1" min="0" value="0" oninput="calcNiveis()" inputmode="numeric"/></div>
+          <div class="nivel-card"><label>Lendo palavras</label><input type="number" id="l2" min="0" value="0" oninput="calcNiveis()" inputmode="numeric"/></div>
+        </div>
+        <div class="sub-title">Não lê — detalhar por conhecimento</div>
+        <div class="nao-le-sub">
+          <div class="nivel-sub"><label>Conhece todas as letras</label><input type="number" id="l3" min="0" value="0" oninput="calcNiveis()" inputmode="numeric"/></div>
+          <div class="nivel-sub"><label>Conhece as sílabas</label><input type="number" id="l4" min="0" value="0" oninput="calcNiveis()" inputmode="numeric"/></div>
+          <div class="nivel-sub"><label>Conhece algumas sílabas</label><input type="number" id="l5" min="0" value="0" oninput="calcNiveis()" inputmode="numeric"/></div>
+        </div>
+        <div class="stat-row" style="margin-top:12px">
+          <div class="stat-card"><div class="stat-num verde" id="tot-leit-flu">0</div><div class="stat-lbl">Com fluência</div></div>
+          <div class="stat-card"><div class="stat-num amarelo" id="tot-leit-pal">0</div><div class="stat-lbl">Lendo palavras</div></div>
+          <div class="stat-card"><div class="stat-num vermelho" id="tot-leit-nao">0</div><div class="stat-lbl">Não lê</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-title">Escrita — hipóteses (Emilia Ferreiro)</div>
+        <div class="nivel-grid nivel-grid-5">
+          <div class="nivel-card"><label>Pré-silábico</label><input type="number" id="e1" min="0" value="0" oninput="calcNiveis()" inputmode="numeric"/></div>
+          <div class="nivel-card"><label>Silábico sem valor</label><input type="number" id="e2" min="0" value="0" oninput="calcNiveis()" inputmode="numeric"/></div>
+          <div class="nivel-card"><label>Silábico com valor</label><input type="number" id="e3" min="0" value="0" oninput="calcNiveis()" inputmode="numeric"/></div>
+          <div class="nivel-card"><label>Silábico-alfabético</label><input type="number" id="e4" min="0" value="0" oninput="calcNiveis()" inputmode="numeric"/></div>
+          <div class="nivel-card"><label>Alfabético</label><input type="number" id="e5" min="0" value="0" oninput="calcNiveis()" inputmode="numeric"/></div>
+        </div>
+        <div class="stat-row" style="margin-top:12px">
+          <div class="stat-card"><div class="stat-num verde" id="tot-alf">0</div><div class="stat-lbl">Alfabetizados</div></div>
+          <div class="stat-card"><div class="stat-num amarelo" id="tot-proc">0</div><div class="stat-lbl">Em processo</div></div>
+          <div class="stat-card"><div class="stat-num vermelho" id="tot-ini">0</div><div class="stat-lbl">Fase inicial</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="field-group"><label class="field-label">Observações sobre os níveis identificados na turma</label><textarea class="field-input" id="txt3obs" placeholder="Registre aqui..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- 4: DEFASAGEM -->
+    <div class="section" id="sec4">
+      <div class="card">
+        <div class="sec-title laranja">Como o professor atua com alunos em defasagem</div>
+        <div id="obs4"></div>
+      </div>
+      <div class="card">
+        <div class="field-group"><label class="field-label">Descreva como o professor organiza o atendimento aos alunos em defasagem</label><textarea class="field-input" id="txt4a" placeholder="Registre aqui..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- 5: COMPONENTES -->
+    <div class="section" id="sec5">
+      <div class="card">
+        <div class="sec-title roxo">Uso dos componentes curriculares para alfabetizar</div>
+        <div id="obs5a"></div>
+      </div>
+      <div class="card">
+        <div class="sub-title">Quais componentes o professor usa para alfabetizar?</div>
+        <div class="comp-grid" id="componentes-check"></div>
+        <div class="field-group"><label class="field-label">Como o professor usa esses componentes?</label><textarea class="field-input" id="txt5a" placeholder="Ex: leitura de textos informativos em Ciências..."></textarea></div>
+        <div class="field-group"><label class="field-label">O uso é intencional e planejado ou espontâneo?</label><textarea class="field-input" id="txt5b" placeholder="Registre aqui..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- 6: GESTÃO -->
+    <div class="section" id="sec6">
+      <div class="card">
+        <div class="sec-title verde">Gestão escolar</div>
+        <div id="obs6"></div>
+      </div>
+      <div class="card">
+        <div class="field-group"><label class="field-label">Principais dificuldades relatadas pela gestão</label><textarea class="field-input" id="txt6a" placeholder="Registre aqui..."></textarea></div>
+        <div class="field-group"><label class="field-label">Compromissos assumidos pela gestão nesta visita</label><textarea class="field-input" id="txt6b" placeholder="Registre aqui..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- 7: SÍNTESE -->
+    <div class="section" id="sec7">
+      <div class="card">
+        <div class="sec-title">Síntese da visita</div>
+        <div class="stat-row" id="stats-gerais"></div>
+      </div>
+      <div class="card">
+        <div class="field-group"><label class="field-label">Pontos positivos identificados</label><textarea class="field-input" id="txt7a" placeholder="Registre aqui..."></textarea></div>
+        <div class="field-group"><label class="field-label">Pontos de atenção / fragilidades</label><textarea class="field-input" id="txt7b" placeholder="Registre aqui..."></textarea></div>
+        <div class="field-group"><label class="field-label">Encaminhamentos ao professor</label><textarea class="field-input" id="txt7c" placeholder="Registre aqui..."></textarea></div>
+        <div class="field-group"><label class="field-label">Encaminhamentos à gestão</label><textarea class="field-input" id="txt7d" placeholder="Registre aqui..."></textarea></div>
+        <div class="field-group"><label class="field-label">Ações a monitorar na próxima visita</label><textarea class="field-input" id="txt7e" placeholder="Registre aqui..."></textarea></div>
+        <div class="field-group"><label class="field-label">Data prevista para retorno</label><input class="field-input" type="date" id="retorno"/></div>
+      </div>
+      <div id="turmas-salvas-lista" style="display:none">
+        <div class="sec-title" style="margin-bottom:10px">Turmas registradas nesta visita</div>
+        <div id="lista-turmas"></div>
+      </div>
+      <div id="export-area" style="display:none" class="export-area">
+        <div class="sec-title" style="margin-bottom:10px">Relatório gerado</div>
+        <textarea id="rel-texto" readonly></textarea>
+        <button onclick="copiarTexto()">Copiar texto</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<!-- FOOTER NAV -->
+<div class="footer-nav">
+  <button class="btn-nav" id="btn-ant" onclick="navAnt()" style="display:none">← Ant.</button>
+  <span class="counter" id="sec-counter">1 de 8</span>
+  <div style="display:flex;gap:6px">
+    <button class="btn-nova" id="btn-nova" onclick="abrirModal()" style="display:none">+ Nova turma</button>
+    <button class="btn-export" id="btn-exp" onclick="exportarTudo()" style="display:none">Exportar</button>
+    <button class="btn-nav btn-next" id="btn-prox" onclick="navProx()">Próximo →</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="fecharModalFora(event)">
+  <div class="modal-box">
+    <div class="modal-title">Salvar e iniciar nova turma?</div>
+    <div class="modal-text">O registro desta turma será salvo. Os campos serão limpos para a próxima turma. Escola, data e articulador serão mantidos.</div>
+    <div class="modal-btns">
+      <button class="modal-cancelar" onclick="fecharModal()">Cancelar</button>
+      <button class="modal-confirmar" onclick="novaTurma()">Salvar e continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const OBJETIVOS=['Observação de aula','Monitoramento do CNCA','Acompanhamento dos níveis de alfabetização','Visita técnica à gestão','Monitoramento do espaço alfabetizador','Acompanhamento do SAEPE / PE+Fluente','Formação em serviço','Devolutiva de avaliação externa','Monitoramento do PAR/Simec','Visita de rotina'];
+const COMPONENTES=['Ciências','História','Geografia','Matemática','Educação Física','Arte','Ensino Religioso'];
+const BLOCOS=[
+  {id:'obs1',itens:['O cronograma/rotina está visível na sala de aula','O cronograma é apresentado aos alunos no início da aula','As atividades seguem a sequência do cronograma','O tempo de cada atividade é respeitado','O cronograma inclui momento específico de leitura/alfabetização','O professor adapta o cronograma ao ritmo da turma','Há momento de escrita sistemática previsto e realizado','Existe atividade de sondagem diagnóstica na rotina']},
+  {id:'obs2a',itens:['O professor trabalha com SEA de forma sistemática','Usa materiais específicos para o trabalho com SEA (alfabeto móvel, fichas, jogos)','As atividades de SEA são adequadas ao nível da turma','Realiza sondagem para identificar o nível dos alunos no SEA','Há atividades de análise fonológica (rima, aliteração, segmentação)']},
+  {id:'obs2b',itens:['Há produção de texto na rotina da turma','A produção é realizada de forma coletiva com mediação do professor','Há produção individual pelos alunos','O professor explora diferentes gêneros textuais na produção','O professor retoma e reescreve textos com os alunos']},
+  {id:'obs2c',itens:['Existe cantinho de leitura organizado e delimitado na sala','Os livros são variados: ficção, informativo, poesia, parlenda etc.','Os livros estão em bom estado e acessíveis ao aluno','O professor media o uso do cantinho com intencionalidade','Os alunos demonstram interesse e autonomia no cantinho','Há diversidade de autores e repertórios (regional, clássicos)']},
+  {id:'obs4',itens:['O professor identifica e nomeia os alunos em defasagem','Realiza agrupamentos produtivos com alunos de níveis diferentes','Tem atividades diferenciadas por nível de aprendizagem','Faz intervenções individuais ou em pequenos grupos durante a aula','Conta com apoio de outro adulto para atendimento à defasagem','Registra e acompanha a evolução individual dos alunos em defasagem','Há comunicação com a família sobre a situação do aluno em defasagem']},
+  {id:'obs5a',itens:['O professor usa outros componentes para desenvolver a leitura','Usa a escrita em outros componentes de forma intencional','As atividades dos outros componentes contribuem para a alfabetização','Há planejamento integrado entre alfabetização e outros componentes','O professor explora textos de diferentes áreas (científico, histórico, geográfico)']},
+  {id:'obs6',itens:['A gestão conhece os dados de alfabetização por turma','Há acompanhamento pedagógico sistemático das turmas de 1º e 2º ano','A escola tem plano de ação orientado pelos dados do CNCA/SAEPE','Há reuniões de planejamento coletivo com foco em alfabetização','Realiza momentos de reunião com os professores para refletir as evoluções dos alunos','Há comunicação regular com a Secretaria Municipal de Educação','A gestão conhece o cronograma de avaliações externas do ano','O que a escola está fazendo para os alunos que estão em defasagem','A escola dispõe de materiais de alfabetização para uso em sala de aula']}
+];
+
+let state={},objState={},compState={},turmasSalvas=[],currentSec=0;
+const TOTAL=8;
+
+function initState(){
+  state={};
+  BLOCOS.forEach(b=>b.itens.forEach((_,i)=>{state[b.id+'_'+i]=null;state[b.id+'_obs_'+i]=''}));
+  objState={};OBJETIVOS.forEach(o=>objState[o]=false);
+  compState={};COMPONENTES.forEach(c=>compState[c]=false);
+}
+
+function g(id){const el=document.getElementById(id);return el?el.value:'';}
+function sv(id,v){const el=document.getElementById(id);if(el)el.value=v||'';}
+
+function renderObjetivos(){
+  const grid=document.getElementById('obj-grid');if(!grid)return;grid.innerHTML='';
+  OBJETIVOS.forEach(o=>{
+    const btn=document.createElement('div');
+    btn.className='obj-btn'+(objState[o]?' ativo':'');btn.textContent=o;
+    btn.onclick=()=>{objState[o]=!objState[o];btn.className='obj-btn'+(objState[o]?' ativo':'');};
+    grid.appendChild(btn);
+  });
+}
+
+function renderComponentes(){
+  const cc=document.getElementById('componentes-check');if(!cc)return;cc.innerHTML='';
+  COMPONENTES.forEach(c=>{
+    const btn=document.createElement('div');
+    btn.className='comp-btn'+(compState[c]?' ativo':'');btn.textContent=c;
+    btn.onclick=()=>{compState[c]=!compState[c];btn.className='comp-btn'+(compState[c]?' ativo':'');};
+    cc.appendChild(btn);
+  });
+}
+
+function renderBlocos(){
+  BLOCOS.forEach(b=>{
+    const el=document.getElementById(b.id);if(!el)return;el.innerHTML='';
+    b.itens.forEach((item,i)=>{
+      const key=b.id+'_'+i,obsKey=b.id+'_obs_'+i;
+      const div=document.createElement('div');div.className='obs-item';
+      div.innerHTML=`<div class="obs-text">${item}</div><div class="toggle-group"><div class="toggle-btn${state[key]==='sim'?' sim':''}" onclick="setVal('${key}',this,'sim')">Sim</div><div class="toggle-btn${state[key]==='nao'?' nao':''}" onclick="setVal('${key}',this,'nao')">Não</div><div class="toggle-btn${state[key]==='parcial'?' parcial':''}" onclick="setVal('${key}',this,'parcial')">Parcial</div></div><textarea class="obs-mini" placeholder="Observação (opcional)..." onchange="state['${obsKey}']=this.value">${state[obsKey]||''}</textarea>`;
+      el.appendChild(div);
+    });
+  });
+  renderComponentes();
+}
+
+function setVal(key,btn,val){
+  state[key]=state[key]===val?null:val;
+  btn.parentElement.querySelectorAll('.toggle-btn').forEach(b=>b.className='toggle-btn');
+  if(state[key])btn.className='toggle-btn '+val;
+  updateTabDone();
+}
+
+function calcNiveis(){
+  const v=id=>+document.getElementById(id).value||0;
+  document.getElementById('tot-leit-flu').textContent=v('l1');
+  document.getElementById('tot-leit-pal').textContent=v('l2');
+  document.getElementById('tot-leit-nao').textContent=v('l3')+v('l4')+v('l5');
+  document.getElementById('tot-alf').textContent=v('e5');
+  document.getElementById('tot-proc').textContent=v('e3')+v('e4');
+  document.getElementById('tot-ini').textContent=v('e1')+v('e2');
+}
+
+function goTo(n){
+  document.querySelectorAll('.section').forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+  currentSec=n;
+  document.getElementById('btn-ant').style.display=n===0?'none':'block';
+  document.getElementById('btn-prox').style.display=n===TOTAL-1?'none':'block';
+  document.getElementById('btn-nova').style.display=n===TOTAL-1?'flex':'none';
+  document.getElementById('sec-counter').textContent=(n+1)+' de '+TOTAL;
+  document.getElementById('prog').style.width=Math.round(((n+1)/TOTAL)*100)+'%';
+  if(n===7){buildStats();renderListaTurmas();atualizarBarraTurmas();}
+  window.scrollTo(0,0);
+}
+
+function navProx(){if(currentSec<TOTAL-1)goTo(currentSec+1);}
+function navAnt(){if(currentSec>0)goTo(currentSec-1);}
+
+function updateTabDone(){
+  const tabs=document.querySelectorAll('.tab');
+  [{i:1,b:'obs1'},{i:2,b:'obs2a'},{i:4,b:'obs4'},{i:5,b:'obs5a'},{i:6,b:'obs6'}].forEach(({i,b})=>{
+    const bloco=BLOCOS.find(x=>x.id===b);if(!bloco)return;
+    if(bloco.itens.some((_,j)=>state[b+'_'+j]!==null))tabs[i].classList.add('done');
+  });
+}
+
+function buildStats(){
+  let sim=0,nao=0,parc=0;
+  BLOCOS.forEach(b=>b.itens.forEach((_,i)=>{const v=state[b.id+'_'+i];if(v==='sim')sim++;else if(v==='nao')nao++;else if(v==='parcial')parc++;}));
+  document.getElementById('stats-gerais').innerHTML=`<div class="stat-card"><div class="stat-num verde">${sim}</div><div class="stat-lbl">Confirmados</div></div><div class="stat-card"><div class="stat-num amarelo">${parc}</div><div class="stat-lbl">Parcialmente</div></div><div class="stat-card"><div class="stat-num vermelho">${nao}</div><div class="stat-lbl">Não observados</div></div>`;
+}
+
+function capturarDados(){
+  return{
+    escola:g('escola'),data:g('data'),turno:g('turno'),ano:g('ano'),
+    matriculados:g('matriculados'),presentes:g('presentes'),
+    professor:g('professor'),articulador:g('articulador'),
+    objSelecionados:OBJETIVOS.filter(o=>objState[o]),objOutros:g('obj-outros'),
+    sea_dias:g('sea_dias'),sea_tempo:g('sea_tempo'),
+    prod_dias:g('prod_dias'),prod_tempo:g('prod_tempo'),
+    cant_dias:g('cant_dias'),cant_tempo:g('cant_tempo'),
+    qtlivros:g('qtlivros'),acervo:g('acervo'),
+    l1:g('l1'),l2:g('l2'),l3:g('l3'),l4:g('l4'),l5:g('l5'),
+    e1:g('e1'),e2:g('e2'),e3:g('e3'),e4:g('e4'),e5:g('e5'),
+    txt3obs:g('txt3obs'),txt1a:g('txt1a'),txt1b:g('txt1b'),txt4a:g('txt4a'),
+    txt5a:g('txt5a'),txt5b:g('txt5b'),txt6a:g('txt6a'),txt6b:g('txt6b'),
+    txt7a:g('txt7a'),txt7b:g('txt7b'),txt7c:g('txt7c'),txt7d:g('txt7d'),
+    txt7e:g('txt7e'),retorno:g('retorno'),
+    state:JSON.parse(JSON.stringify(state)),
+    compUsados:COMPONENTES.filter(c=>compState[c])
+  };
+}
+
+function limparFormulario(){
+  const escola=g('escola'),data=g('data'),art=g('articulador');
+  initState();renderObjetivos();renderBlocos();
+  sv('escola',escola);sv('data',data);sv('articulador',art);
+  ['turno','ano','matriculados','presentes','professor','obj-outros',
+   'sea_dias','sea_tempo','prod_dias','prod_tempo','cant_dias','cant_tempo',
+   'qtlivros','acervo','txt3obs','txt1a','txt1b','txt4a','txt5a','txt5b',
+   'txt6a','txt6b','txt7a','txt7b','txt7c','txt7d','txt7e','retorno'].forEach(id=>sv(id,''));
+  ['l1','l2','l3','l4','l5','e1','e2','e3','e4','e5'].forEach(id=>sv(id,'0'));
+  calcNiveis();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('done'));
+  document.getElementById('export-area').style.display='none';
+}
+
+function abrirModal(){document.getElementById('modal').style.display='flex';}
+function fecharModal(){document.getElementById('modal').style.display='none';}
+function fecharModalFora(e){if(e.target===document.getElementById('modal'))fecharModal();}
+
+function novaTurma(){
+  fecharModal();
+  turmasSalvas.push(capturarDados());
+  limparFormulario();
+  document.getElementById('btn-exp').style.display='flex';
+  goTo(0);
+  atualizarBarraTurmas();
+}
+
+function atualizarBarraTurmas(){
+  const bar=document.getElementById('turmas-bar');bar.innerHTML='';
+  turmasSalvas.forEach((t,i)=>{
+    const pill=document.createElement('div');
+    pill.className='turma-pill';
+    pill.textContent=(t.ano||'Turma '+(i+1));
+    bar.appendChild(pill);
+  });
+  const atual=document.createElement('div');
+  atual.className='turma-pill atual';
+  atual.textContent='Atual: '+(g('ano')||'nova turma');
+  bar.appendChild(atual);
+}
+
+function renderListaTurmas(){
+  if(!turmasSalvas.length)return;
+  document.getElementById('turmas-salvas-lista').style.display='block';
+  const lista=document.getElementById('lista-turmas');lista.innerHTML='';
+  turmasSalvas.forEach((t,i)=>{
+    const div=document.createElement('div');div.className='turma-salva-item';
+    div.innerHTML=`<div><div class="turma-salva-info">${t.ano||'Turma '+(i+1)} — ${t.professor||'Professor não informado'}</div><div class="turma-salva-sub">${t.escola||''} · ${t.turno||''}</div></div><span class="badge-salva">Salva</span>`;
+    lista.appendChild(div);
+  });
+}
+
+function gerarRelatorio(d,num){
+  const nomes={obs1:'Cronograma',obs2a:'SEA',obs2b:'Produção de texto',obs2c:'Cantinho de leitura',obs4:'Atendimento à defasagem',obs5a:'Uso dos componentes curriculares',obs6:'Gestão escolar'};
+  let txt=`${'═'.repeat(60)}\nTURMA ${num}: ${d.ano||'—'} — ${d.professor||'—'}\n${'═'.repeat(60)}\n`;
+  txt+=`Escola: ${d.escola||'—'} | Data: ${d.data||'—'} | Turno: ${d.turno||'—'}\n`;
+  txt+=`Matriculados: ${d.matriculados||'—'} | Presentes: ${d.presentes||'—'} | Articulador: ${d.articulador||'—'}\n`;
+  if(d.objSelecionados&&d.objSelecionados.length){txt+=`\nOBJETIVO DA VISITA:\n${d.objSelecionados.map(o=>'• '+o).join('\n')}\n`;if(d.objOutros)txt+=`Outros: ${d.objOutros}\n`;}
+  txt+='\n';
+  BLOCOS.forEach(b=>{
+    txt+=`${'─'.repeat(50)}\n${nomes[b.id].toUpperCase()}\n`;
+    b.itens.forEach((item,i)=>{const v=d.state[b.id+'_'+i];const obs=d.state[b.id+'_obs_'+i]||'';txt+=`• ${item}\n  → ${v?v.toUpperCase():'NÃO REGISTRADO'}${obs?'\n  Obs: '+obs:''}\n`;});
+    txt+='\n';
+  });
+  txt+=`${'─'.repeat(50)}\nFREQUÊNCIA E TEMPO\n`;
+  txt+=`SEA: ${d.sea_dias||'—'} dias/sem | ${d.sea_tempo||'—'} por momento\n`;
+  txt+=`Produção: ${d.prod_dias||'—'} dias/sem | ${d.prod_tempo||'—'} por momento\n`;
+  txt+=`Cantinho: ${d.cant_dias||'—'} dias/sem | ${d.cant_tempo||'—'} por momento\n\n`;
+  txt+=`${'─'.repeat(50)}\nNÍVEIS DE LEITURA\n`;
+  txt+=`Com fluência: ${d.l1} | Lendo palavras: ${d.l2}\nNão lê – Letras: ${d.l3} | Sílabas: ${d.l4} | Algumas sílabas: ${d.l5}\n\n`;
+  txt+=`${'─'.repeat(50)}\nHIPÓTESES DE ESCRITA\n`;
+  txt+=`Pré-sil.: ${d.e1} | Sil. s/valor: ${d.e2} | Sil. c/valor: ${d.e3} | Sil.-alf.: ${d.e4} | Alf.: ${d.e5}\n`;
+  if(d.txt3obs)txt+=`Obs: ${d.txt3obs}\n`;
+  txt+='\n';
+  if(d.compUsados&&d.compUsados.length)txt+=`Componentes: ${d.compUsados.join(', ')}\n\n`;
+  [['Transição entre atividades','txt1a'],['Eixos da alfabetização','txt1b'],['Atendimento à defasagem','txt4a'],['Como usa os componentes','txt5a'],['Planejamento integrado','txt5b'],['Dificuldades da gestão','txt6a'],['Compromissos da gestão','txt6b'],['Pontos positivos','txt7a'],['Pontos de atenção','txt7b'],['Encaminhamentos ao professor','txt7c'],['Encaminhamentos à gestão','txt7d'],['Ações a monitorar','txt7e']].forEach(([lbl,id])=>{if(d[id])txt+=`${lbl}:\n${d[id]}\n\n`;});
+  if(d.retorno)txt+=`Retorno previsto: ${d.retorno}\n`;
+  return txt+'\n';
+}
+
+function exportarTudo(){
+  const atual=capturarDados();
+  const todas=[...turmasSalvas,atual];
+  let txt='RELATÓRIO DE VISITA ESCOLAR – CNCA / COORDENADORIA DE AVALIAÇÃO EXTERNA\n'+'='.repeat(60)+'\n';
+  txt+=`Escola: ${todas[0].escola||'—'} | Data: ${todas[0].data||'—'} | Articulador: ${todas[0].articulador||'—'}\n`;
+  txt+=`Total de turmas: ${todas.length}\n\n`;
+  todas.forEach((d,i)=>txt+=gerarRelatorio(d,i+1));
+  txt+='='.repeat(60)+'\nFIM DO RELATÓRIO\n';
+  document.getElementById('export-area').style.display='block';
+  document.getElementById('rel-texto').value=txt;
+  setTimeout(()=>document.getElementById('export-area').scrollIntoView({behavior:'smooth'}),100);
+}
+
+function copiarTexto(){
+  const el=document.getElementById('rel-texto');
+  el.select();
+  try{
+    document.execCommand('copy');
+    alert('Texto copiado!');
+  }catch(e){
+    el.focus();el.select();
+  }
+}
+
+initState();
+renderObjetivos();
+renderBlocos();
+document.getElementById('data').value=new Date().toISOString().split('T')[0];
+atualizarBarraTurmas();
+</script>
+</body>
+</html>
